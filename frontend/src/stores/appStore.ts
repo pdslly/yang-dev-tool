@@ -14,6 +14,7 @@ export const useAppStore = defineStore('app', () => {
     theme: 'dark',
     enableHistory: 'true',
     defaultIndent: '2',
+    fontSize: '16',
   })
 
   const sidebarCollapsed = ref(false)
@@ -42,6 +43,13 @@ export const useAppStore = defineStore('app', () => {
     } else {
       document.documentElement.removeAttribute('data-theme')
     }
+  }
+
+  function applyFontSize(sizeStr: string) {
+    const parsed = Number(sizeStr)
+    const size = Number.isFinite(parsed) ? Math.min(20, Math.max(14, Math.round(parsed))) : 16
+    document.documentElement.style.setProperty('--base-font-size', `${size}px`)
+    document.documentElement.style.fontSize = `${size}px`
   }
 
   async function init() {
@@ -78,6 +86,7 @@ export const useAppStore = defineStore('app', () => {
     }
 
     applyTheme(settings.value.theme || 'dark')
+    applyFontSize(settings.value.fontSize || '16')
   }
 
   async function toggleFavorite(toolId: string) {
@@ -135,6 +144,8 @@ export const useAppStore = defineStore('app', () => {
     settings.value[key] = value
     if (key === 'theme') {
       applyTheme(value)
+    } else if (key === 'fontSize') {
+      applyFontSize(value)
     }
     const binding = getStorageBinding()
     if (binding) {

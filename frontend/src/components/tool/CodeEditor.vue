@@ -52,7 +52,7 @@ const customTheme = EditorView.theme({
     height: '100%',
     backgroundColor: 'var(--input-bg)',
     color: 'var(--text-primary)',
-    fontSize: '13px',
+    fontSize: '0.875rem',
   },
   '.cm-scroller': {
     overflow: 'auto',

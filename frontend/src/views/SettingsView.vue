@@ -68,6 +68,31 @@ async function handleClearHistory() {
         </div>
       </section>
 
+      <!-- Font Size -->
+      <section class="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--border)]">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h2 class="text-sm font-medium text-[var(--text-primary)]">页面字体大小</h2>
+            <p class="text-xs text-[var(--text-secondary)] mt-0.5">
+              选择全局界面与代码编辑器基准字号（默认 16px）
+            </p>
+          </div>
+          <select
+            :value="appStore.settings.fontSize || '16'"
+            class="h-8 px-2.5 rounded bg-[var(--input-bg)] border border-[var(--border)] text-xs text-[var(--text-primary)] outline-none"
+            @change="appStore.setSetting('fontSize', ($event.target as HTMLSelectElement).value)"
+          >
+            <option value="14">14px（偏小）</option>
+            <option value="15">15px（紧凑）</option>
+            <option value="16">16px（默认）</option>
+            <option value="17">17px（适中）</option>
+            <option value="18">18px（偏大）</option>
+            <option value="19">19px（大号）</option>
+            <option value="20">20px（超大）</option>
+          </select>
+        </div>
+      </section>
+
       <!-- History -->
       <section
         class="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--border)] space-y-3"
