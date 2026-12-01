@@ -380,6 +380,16 @@ export const toolRegistry: ToolDefinition[] = [
     keywords: ["http", "api", "rest", "get", "post", "请求", "接口调试"],
     component: () => import("@/views/tools/HttpClientView.vue"),
   },
+  {
+    id: "websocket-tester",
+    name: "WebSocket Tester",
+    description: "基于 wscat 风格的 WebSocket 客户端连接与服务端监听调试工具",
+    category: "network",
+    icon: "Radio",
+    route: "/tools/websocket-tester",
+    keywords: ["websocket", "ws", "wss", "wscat", "socket", "长连接", "服务端监听"],
+    component: () => import("@/views/tools/WebSocketTesterView.vue"),
+  },
 
   // 时间工具
   {

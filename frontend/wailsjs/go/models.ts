@@ -187,6 +187,32 @@ export namespace network {
 	        this.error = source["error"];
 	    }
 	}
+	export class WSConnectOptions {
+	    url: string;
+	    headers: Record<string, string>;
+	    origin: string;
+	    subprotocols: string[];
+	    basicAuth: string;
+	    insecureSkipVerify: boolean;
+	    showPingPong: boolean;
+	    enableSlash: boolean;
+	
+	    static createFrom(source: any = {}) {
+	        return new WSConnectOptions(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.url = source["url"];
+	        this.headers = source["headers"];
+	        this.origin = source["origin"];
+	        this.subprotocols = source["subprotocols"];
+	        this.basicAuth = source["basicAuth"];
+	        this.insecureSkipVerify = source["insecureSkipVerify"];
+	        this.showPingPong = source["showPingPong"];
+	        this.enableSlash = source["enableSlash"];
+	    }
+	}
 
 }
 

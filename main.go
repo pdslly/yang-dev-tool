@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"log"
 
@@ -44,6 +45,7 @@ func main() {
 	systemSvc := system.NewSystemService()
 	converterSvc := converter.NewConverterService()
 	networkSvc := network.NewNetworkService()
+	wsSvc := network.NewWebSocketService()
 	fileSvc := file.NewFileService()
 
 	err = wails.Run(&options.App{
@@ -57,7 +59,13 @@ func main() {
 			Assets: assets,
 		},
 		BackgroundColour: &options.RGBA{R: 37, G: 37, B: 37, A: 255},
-		OnStartup:        app.startup,
+		OnStartup: func(ctx context.Context) {
+			app.startup(ctx)
+			wsSvc.SetContext(ctx)
+		},
+		OnShutdown: func(_ context.Context) {
+			_ = wsSvc.Disconnect()
+		},
 		Bind: []interface{}{
 			app,
 			storageSvc,
@@ -68,6 +76,7 @@ func main() {
 			systemSvc,
 			converterSvc,
 			networkSvc,
+			wsSvc,
 			fileSvc,
 			logSvc,
 		},

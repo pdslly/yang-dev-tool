@@ -1,78 +1,95 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { Plus, Trash2, RefreshCw } from 'lucide-vue-next'
-import ToolPage from '@/components/tool/ToolPage.vue'
-import CodeEditor from '@/components/tool/CodeEditor.vue'
-import CopyButton from '@/components/tool/CopyButton.vue'
+import { ref, onMounted } from "vue";
+import { Plus, Trash2, RefreshCw } from "lucide-vue-next";
+import ToolPage from "@/components/tool/ToolPage.vue";
+import CodeEditor from "@/components/tool/CodeEditor.vue";
+import CopyButton from "@/components/tool/CopyButton.vue";
 
-type FieldType = 'id' | 'uuid' | 'name' | 'email' | 'phone' | 'boolean' | 'number' | 'date' | 'ip' | 'url'
+type FieldType =
+  | "id"
+  | "uuid"
+  | "name"
+  | "email"
+  | "phone"
+  | "boolean"
+  | "number"
+  | "date"
+  | "ip"
+  | "url";
 
 interface FieldDef {
-  key: string
-  type: FieldType
+  key: string;
+  type: FieldType;
 }
 
 const fields = ref<FieldDef[]>([
-  { key: 'id', type: 'id' },
-  { key: 'name', type: 'name' },
-  { key: 'email', type: 'email' },
-  { key: 'active', type: 'boolean' },
-  { key: 'createdAt', type: 'date' },
-])
-const count = ref(5)
-const output = ref('')
+  { key: "id", type: "id" },
+  { key: "name", type: "name" },
+  { key: "email", type: "email" },
+  { key: "active", type: "boolean" },
+  { key: "createdAt", type: "date" },
+]);
+const count = ref(5);
+const output = ref("");
 
-const NAMES = ['Alice Chen', 'Bob Wang', 'Charlie Li', 'Diana Zhang', 'Evan Liu', 'Fiona Wu']
+const NAMES = [
+  "Alice Chen",
+  "Bob Wang",
+  "Charlie Li",
+  "Diana Zhang",
+  "Evan Liu",
+  "Fiona Wu",
+];
 
 function mockValue(type: FieldType, idx: number): unknown {
   switch (type) {
-    case 'id':
-      return idx + 1
-    case 'uuid':
-      return crypto.randomUUID()
-    case 'name':
-      return NAMES[idx % NAMES.length]
-    case 'email':
-      return `${NAMES[idx % NAMES.length].toLowerCase().replace(/\s+/g, '.')}@example.com`
-    case 'phone':
-      return `138${String(10000000 + Math.floor(Math.random() * 89999999))}`
-    case 'boolean':
-      return idx % 2 === 0
-    case 'number':
-      return Math.floor(Math.random() * 1000)
-    case 'date':
-      return new Date(Date.now() - idx * 86400_000).toISOString()
-    case 'ip':
-      return `192.168.1.${10 + idx}`
-    case 'url':
-      return `https://api.example.com/v1/items/${idx + 1}`
+    case "id":
+      return idx + 1;
+    case "uuid":
+      return crypto.randomUUID();
+    case "name":
+      return NAMES[idx % NAMES.length];
+    case "email":
+      return `${NAMES[idx % NAMES.length].toLowerCase().replace(/\s+/g, ".")}@example.com`;
+    case "phone":
+      return `138${String(10000000 + Math.floor(Math.random() * 89999999))}`;
+    case "boolean":
+      return idx % 2 === 0;
+    case "number":
+      return Math.floor(Math.random() * 1000);
+    case "date":
+      return new Date(Date.now() - idx * 86400_000).toISOString();
+    case "ip":
+      return `192.168.1.${10 + idx}`;
+    case "url":
+      return `https://api.example.com/v1/items/${idx + 1}`;
   }
 }
 
 function generate() {
-  const n = Math.min(Math.max(count.value, 1), 200)
-  const items = []
+  const n = Math.min(Math.max(count.value, 1), 200);
+  const items = [];
   for (let i = 0; i < n; i++) {
-    const obj: Record<string, unknown> = {}
+    const obj: Record<string, unknown> = {};
     for (const f of fields.value) {
       if (f.key.trim()) {
-        obj[f.key.trim()] = mockValue(f.type, i)
+        obj[f.key.trim()] = mockValue(f.type, i);
       }
     }
-    items.push(obj)
+    items.push(obj);
   }
-  output.value = JSON.stringify(items, null, 2)
+  output.value = JSON.stringify(items, null, 2);
 }
 
 function addField() {
-  fields.value.push({ key: `field_${fields.value.length + 1}`, type: 'name' })
+  fields.value.push({ key: `field_${fields.value.length + 1}`, type: "name" });
 }
 
 function removeField(idx: number) {
-  fields.value.splice(idx, 1)
+  fields.value.splice(idx, 1);
 }
 
-onMounted(generate)
+onMounted(generate);
 </script>
 
 <template>
@@ -87,7 +104,9 @@ onMounted(generate)
         <span>生成 Mock JSON</span>
       </button>
 
-      <label class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] ml-2">
+      <label
+        class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] ml-2"
+      >
         <span>条数:</span>
         <input
           v-model.number="count"
@@ -104,9 +123,13 @@ onMounted(generate)
     </template>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
-      <div class="lg:col-span-5 flex flex-col p-3.5 rounded-lg bg-[var(--card-bg)] border border-[var(--border)] overflow-y-auto">
+      <div
+        class="lg:col-span-5 flex flex-col p-3.5 rounded-lg bg-[var(--card-bg)] border border-[var(--border)] overflow-y-auto"
+      >
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-medium text-[var(--text-secondary)]">字段模板</span>
+          <span class="text-xs font-medium text-[var(--text-secondary)]"
+            >字段模板</span
+          >
           <button
             type="button"
             class="h-7 px-2.5 rounded bg-[var(--app-bg)] hover:bg-[var(--card-hover-bg)] border border-[var(--border)] text-xs flex items-center gap-1 cursor-pointer"
@@ -118,7 +141,11 @@ onMounted(generate)
         </div>
 
         <div class="space-y-2">
-          <div v-for="(f, idx) in fields" :key="idx" class="flex items-center gap-2">
+          <div
+            v-for="(f, idx) in fields"
+            :key="idx"
+            class="flex items-center gap-2"
+          >
             <input
               v-model="f.key"
               type="text"
