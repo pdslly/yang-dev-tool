@@ -1,0 +1,129 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Upload, Download } from 'lucide-vue-next'
+import ToolPage from '@/components/tool/ToolPage.vue'
+import ErrorMessage from '@/components/tool/ErrorMessage.vue'
+
+const sourceUrl = ref('')
+const sourceName = ref('')
+const sourceSize = ref(0)
+const quality = ref(75)
+const maxWidth = ref(0)
+const outputUrl = ref('')
+const outputSize = ref(0)
+const errorMsg = ref('')
+
+function formatBytes(b: number): string {
+  if (b < 1024) return `${b} B`
+  if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`
+  return `${(b / (1024 * 1024)).toFixed(2)} MB`
+}
+
+function handleFile(e: Event) {
+  errorMsg.value = ''
+  const file = (e.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  sourceName.value = file.name
+  sourceSize.value = file.size
+  sourceUrl.value = URL.createObjectURL(file)
+  compress()
+}
+
+function compress() {
+  if (!sourceUrl.value) return
+  const img = new Image()
+  img.onload = () => {
+    let w = img.naturalWidth
+    let h = img.naturalHeight
+    if (maxWidth.value > 0 && w > maxWidth.value) {
+      h = Math.round((h * maxWidth.value) / w)
+      w = maxWidth.value
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.drawImage(img, 0, 0, w, h)
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          errorMsg.value = '压缩失败'
+          return
+        }
+        outputSize.value = blob.size
+        outputUrl.value = URL.createObjectURL(blob)
+      },
+      'image/jpeg',
+      quality.value / 100
+    )
+  }
+  img.src = sourceUrl.value
+}
+
+function downloadOutput() {
+  if (!outputUrl.value) return
+  const base = sourceName.value.replace(/\.[^.]+$/, '') || 'compressed'
+  const a = document.createElement('a')
+  a.href = outputUrl.value
+  a.download = `${base}_compressed.jpg`
+  a.click()
+}
+</script>
+
+<template>
+  <ToolPage>
+    <template #toolbar>
+      <label class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+        <Upload :size="13" />
+        <span>选择图片</span>
+        <input type="file" accept="image/*" class="hidden" @change="handleFile" />
+      </label>
+
+      <label class="flex items-center gap-2 text-xs text-[var(--text-secondary)] ml-2">
+        <span>压缩质量: {{ quality }}%</span>
+        <input v-model.number="quality" type="range" min="10" max="100" class="w-28 accent-[var(--primary)]" @change="compress" />
+      </label>
+
+      <label class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] ml-2">
+        <span>最大宽度 (0=不限):</span>
+        <input
+          v-model.number="maxWidth"
+          type="number"
+          min="0"
+          step="100"
+          class="w-20 h-7 px-2 rounded bg-[var(--input-bg)] border border-[var(--border)] text-xs text-[var(--text-primary)] outline-none"
+          @change="compress"
+        />
+      </label>
+
+      <button
+        type="button"
+        :disabled="!outputUrl"
+        class="h-8 px-3 rounded-md bg-[var(--card-bg)] hover:bg-[var(--card-hover-bg)] border border-[var(--border)] text-xs text-[var(--text-primary)] disabled:opacity-40 flex items-center gap-1.5 cursor-pointer ml-auto"
+        @click="downloadOutput"
+      >
+        <Download :size="13" />
+        <span>下载压缩图</span>
+      </button>
+    </template>
+
+    <ErrorMessage v-if="errorMsg" :message="errorMsg" class="mb-3" />
+
+    <div v-if="sourceSize && outputSize" class="mb-3 p-3 rounded-md bg-[var(--card-bg)] border border-[var(--border)] flex items-center gap-6 text-xs">
+      <span>原始体积: <strong class="font-mono">{{ formatBytes(sourceSize) }}</strong></span>
+      <span>压缩后: <strong class="font-mono text-[var(--success)]">{{ formatBytes(outputSize) }}</strong></span>
+      <span>
+        节省:
+        <strong class="font-mono text-[var(--primary)]">
+          {{ Math.max(0, Math.round((1 - outputSize / sourceSize) * 100)) }}%
+        </strong>
+      </span>
+    </div>
+
+    <div class="flex-1 min-h-0 p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--border)] flex items-center justify-center overflow-hidden">
+      <img v-if="outputUrl" :src="outputUrl" class="max-h-full max-w-full object-contain rounded" />
+      <span v-else class="text-xs text-[var(--text-muted)]">选择本地图片后将自动按设定质量进行本地压缩</span>
+    </div>
+  </ToolPage>
+</template>
