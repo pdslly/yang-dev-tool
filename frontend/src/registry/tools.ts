@@ -254,6 +254,17 @@ export const toolRegistry: ToolDefinition[] = [
     keywords: ["mock", "json", "假数据", "测试数据", "生成"],
     component: () => import("@/views/tools/MockJsonView.vue"),
   },
+  {
+    id: "qr-code",
+    name: "QR Code Generator",
+    description: "自定义颜色、尺寸、容错率与中心 LOGO 的二维码实时生成与导出",
+    category: "generators",
+    icon: "QrCode",
+    route: "/tools/qr-code",
+    keywords: ["qr", "qrcode", "二维码", "logo", "生成", "条码"],
+    featured: true,
+    component: () => import("@/views/tools/QrCodeGeneratorView.vue"),
+  },
 
   // 文本工具
   {
