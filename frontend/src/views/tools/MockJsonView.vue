@@ -4,6 +4,12 @@ import { Plus, Trash2, RefreshCw } from "lucide-vue-next";
 import ToolPage from "@/components/tool/ToolPage.vue";
 import CodeEditor from "@/components/tool/CodeEditor.vue";
 import CopyButton from "@/components/tool/CopyButton.vue";
+import {
+  generateChineseName,
+  generateEmail,
+  generateIdCard,
+  generatePhoneNumber,
+} from "@/utils/mockGenerator";
 
 type FieldType =
   | "id"
@@ -11,6 +17,7 @@ type FieldType =
   | "name"
   | "email"
   | "phone"
+  | "idCard"
   | "boolean"
   | "number"
   | "date"
@@ -25,21 +32,14 @@ interface FieldDef {
 const fields = ref<FieldDef[]>([
   { key: "id", type: "id" },
   { key: "name", type: "name" },
+  { key: "phone", type: "phone" },
+  { key: "idCard", type: "idCard" },
   { key: "email", type: "email" },
   { key: "active", type: "boolean" },
   { key: "createdAt", type: "date" },
 ]);
 const count = ref(5);
 const output = ref("");
-
-const NAMES = [
-  "Alice Chen",
-  "Bob Wang",
-  "Charlie Li",
-  "Diana Zhang",
-  "Evan Liu",
-  "Fiona Wu",
-];
 
 function mockValue(type: FieldType, idx: number): unknown {
   switch (type) {
@@ -48,11 +48,13 @@ function mockValue(type: FieldType, idx: number): unknown {
     case "uuid":
       return crypto.randomUUID();
     case "name":
-      return NAMES[idx % NAMES.length];
+      return generateChineseName();
     case "email":
-      return `${NAMES[idx % NAMES.length].toLowerCase().replace(/\s+/g, ".")}@example.com`;
+      return generateEmail(idx);
     case "phone":
-      return `138${String(10000000 + Math.floor(Math.random() * 89999999))}`;
+      return generatePhoneNumber();
+    case "idCard":
+      return generateIdCard();
     case "boolean":
       return idx % 2 === 0;
     case "number":
@@ -161,6 +163,7 @@ onMounted(generate);
               <option value="name">姓名</option>
               <option value="email">邮箱</option>
               <option value="phone">手机号</option>
+              <option value="idCard">身份证号</option>
               <option value="boolean">布尔值</option>
               <option value="number">随机数字</option>
               <option value="date">ISO 日期</option>
