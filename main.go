@@ -62,6 +62,7 @@ func main() {
 		OnStartup: func(ctx context.Context) {
 			app.startup(ctx)
 			wsSvc.SetContext(ctx)
+			fileSvc.SetContext(ctx)
 		},
 		OnShutdown: func(_ context.Context) {
 			_ = wsSvc.Disconnect()

@@ -1,19 +1,30 @@
 package file
 
 import (
+	"context"
 	"crypto/md5"
 	"crypto/sha1"
 	"crypto/sha256"
 	"crypto/sha512"
 	"encoding/hex"
+	"sync"
 )
 
-// FileService provides text/file hashing utilities.
-type FileService struct{}
+// FileService provides file/text hashing and directory tree utilities.
+type FileService struct {
+	ctx        context.Context
+	scanMu     sync.Mutex
+	cancelScan context.CancelFunc
+}
 
 // NewFileService creates a new FileService.
 func NewFileService() *FileService {
 	return &FileService{}
+}
+
+// SetContext stores the Wails runtime context for native dialogs.
+func (s *FileService) SetContext(ctx context.Context) {
+	s.ctx = ctx
 }
 
 // HashResult holds MD5, SHA1, SHA256, and SHA512 digests.

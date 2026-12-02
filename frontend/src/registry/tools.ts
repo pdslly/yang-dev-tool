@@ -466,6 +466,16 @@ export const toolRegistry: ToolDefinition[] = [
     keywords: ["file", "compare", "diff", "文件对比", "校验"],
     component: () => import("@/views/tools/FileCompareView.vue"),
   },
+  {
+    id: "directory-tree",
+    name: "Directory Tree Generator",
+    description: "Generate a tree view of your directory structure.",
+    category: "files",
+    icon: "FolderTree",
+    route: "/tools/directory-tree",
+    keywords: ["tree", "directory", "folder", "目录树", "文件夹", "结构", "markdown", "json"],
+    component: () => import("@/views/tools/DirectoryTreeView.vue"),
+  },
 ];
 
 export function getToolById(id: string): ToolDefinition | undefined {
