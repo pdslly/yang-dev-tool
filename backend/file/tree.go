@@ -289,6 +289,8 @@ func (s *FileService) SaveExportFile(content string, defaultFilename string, for
 		filters = []wailsRuntime.FileFilter{{DisplayName: "Markdown (*.md)", Pattern: "*.md"}}
 	case "json":
 		filters = []wailsRuntime.FileFilter{{DisplayName: "JSON (*.json)", Pattern: "*.json"}}
+	case "html", "htm":
+		filters = []wailsRuntime.FileFilter{{DisplayName: "HTML (*.html)", Pattern: "*.html"}}
 	default:
 		filters = []wailsRuntime.FileFilter{{DisplayName: "Text (*.txt)", Pattern: "*.txt"}}
 	}

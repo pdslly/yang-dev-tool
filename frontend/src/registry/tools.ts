@@ -95,6 +95,16 @@ export const toolRegistry: ToolDefinition[] = [
     ],
     component: () => import("@/views/tools/NumberBaseView.vue"),
   },
+  {
+    id: "markdown-html",
+    name: "Markdown to HTML",
+    description: "Markdown 实时转换为 HTML，支持富文本预览、源码查看与导出",
+    category: "converters",
+    icon: "FileCode",
+    route: "/tools/markdown-html",
+    keywords: ["markdown", "md", "html", "preview", "预览", "转换", "gfm"],
+    component: () => import("@/views/tools/MarkdownHtmlView.vue"),
+  },
 
   // 编码解码
   {
