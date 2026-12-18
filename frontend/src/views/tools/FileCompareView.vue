@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { diffLines } from 'diff'
 import { Upload } from 'lucide-vue-next'
 import ToolPage from '@/components/tool/ToolPage.vue'
+import { pickSingleFile } from '@/utils/filePicker'
 
 interface FileMeta {
   name: string
@@ -14,9 +15,7 @@ interface FileMeta {
 const fileA = ref<FileMeta | null>(null)
 const fileB = ref<FileMeta | null>(null)
 
-async function readFile(e: Event, target: 'a' | 'b') {
-  const f = (e.target as HTMLInputElement).files?.[0]
-  if (!f) return
+async function loadFile(f: File, target: 'a' | 'b') {
   const buf = await f.arrayBuffer()
   const hashBuf = await crypto.subtle.digest('SHA-256', buf)
   const sha256 = Array.from(new Uint8Array(hashBuf), (b) => b.toString(16).padStart(2, '0')).join('')
@@ -24,6 +23,11 @@ async function readFile(e: Event, target: 'a' | 'b') {
   const meta: FileMeta = { name: f.name, size: f.size, sha256, text }
   if (target === 'a') fileA.value = meta
   else fileB.value = meta
+}
+
+async function selectFile(target: 'a' | 'b') {
+  const f = await pickSingleFile({ title: target === 'a' ? '选择文件 A' : '选择文件 B' })
+  if (f) await loadFile(f, target)
 }
 
 const identical = computed(
@@ -48,11 +52,14 @@ const diffParts = computed(() => {
   <ToolPage>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
       <div class="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--border)] space-y-2">
-        <label class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+        <button
+          type="button"
+          class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+          @click="selectFile('a')"
+        >
           <Upload :size="13" />
           <span>选择文件 A</span>
-          <input type="file" class="hidden" @change="readFile($event, 'a')" />
-        </label>
+        </button>
         <div v-if="fileA" class="text-xs space-y-1">
           <div class="font-medium">{{ fileA.name }} ({{ fileA.size }} B)</div>
           <div class="font-mono text-[11px] text-[var(--text-secondary)] break-all">SHA-256: {{ fileA.sha256 }}</div>
@@ -60,11 +67,14 @@ const diffParts = computed(() => {
       </div>
 
       <div class="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--border)] space-y-2">
-        <label class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+        <button
+          type="button"
+          class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+          @click="selectFile('b')"
+        >
           <Upload :size="13" />
           <span>选择文件 B</span>
-          <input type="file" class="hidden" @change="readFile($event, 'b')" />
-        </label>
+        </button>
         <div v-if="fileB" class="text-xs space-y-1">
           <div class="font-medium">{{ fileB.name }} ({{ fileB.size }} B)</div>
           <div class="font-mono text-[11px] text-[var(--text-secondary)] break-all">SHA-256: {{ fileB.sha256 }}</div>

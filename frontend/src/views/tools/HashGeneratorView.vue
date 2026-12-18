@@ -4,6 +4,7 @@ import { Upload } from 'lucide-vue-next'
 import ToolPage from '@/components/tool/ToolPage.vue'
 import CopyButton from '@/components/tool/CopyButton.vue'
 import ClearButton from '@/components/tool/ClearButton.vue'
+import { pickSingleFile } from '@/utils/filePicker'
 
 interface HashResult {
   md5: string
@@ -46,9 +47,7 @@ async function computeText() {
   }
 }
 
-async function handleFile(e: Event) {
-  const file = (e.target as HTMLInputElement).files?.[0]
-  if (!file) return
+async function loadFile(file: File) {
   fileName.value = file.name
   const buf = await file.arrayBuffer()
   const toHex = (b: ArrayBuffer) =>
@@ -66,6 +65,11 @@ async function handleFile(e: Event) {
   }
 }
 
+async function handleSelectFile() {
+  const file = await pickSingleFile({ title: '选择要计算哈希的文件' })
+  if (file) await loadFile(file)
+}
+
 function fmt(val: string) {
   return uppercase.value ? val.toUpperCase() : val
 }
@@ -76,11 +80,14 @@ watch(input, computeText)
 <template>
   <ToolPage>
     <template #toolbar>
-      <label class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+      <button
+        type="button"
+        class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+        @click="handleSelectFile"
+      >
         <Upload :size="13" />
         <span>选择本地文件计算</span>
-        <input type="file" class="hidden" @change="handleFile" />
-      </label>
+      </button>
 
       <label class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer ml-2">
         <input v-model="uppercase" type="checkbox" class="accent-[var(--primary)]" />

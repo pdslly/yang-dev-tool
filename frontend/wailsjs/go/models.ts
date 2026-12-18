@@ -82,6 +82,26 @@ export namespace file {
 	        this.sha512 = source["sha512"];
 	    }
 	}
+	export class PickedFile {
+	    name: string;
+	    path: string;
+	    size: number;
+	    mimeType: string;
+	    dataBase64: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new PickedFile(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.path = source["path"];
+	        this.size = source["size"];
+	        this.mimeType = source["mimeType"];
+	        this.dataBase64 = source["dataBase64"];
+	    }
+	}
 	export class TreeNode {
 	    name: string;
 	    path: string;

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { Upload, Download } from 'lucide-vue-next'
 import ToolPage from '@/components/tool/ToolPage.vue'
 import ErrorMessage from '@/components/tool/ErrorMessage.vue'
+import { pickSingleFile } from '@/utils/filePicker'
 
 const sourceUrl = ref('')
 const sourceName = ref('')
@@ -18,14 +19,33 @@ function formatBytes(b: number): string {
   return `${(b / (1024 * 1024)).toFixed(2)} MB`
 }
 
-function handleFile(e: Event) {
+function loadFile(file: File) {
   errorMsg.value = ''
-  const file = (e.target as HTMLInputElement).files?.[0]
-  if (!file) return
+  if (sourceUrl.value) URL.revokeObjectURL(sourceUrl.value)
   sourceName.value = file.name
   sourceSize.value = file.size
   sourceUrl.value = URL.createObjectURL(file)
   convertImage()
+}
+
+async function handleSelectFile() {
+  errorMsg.value = ''
+  try {
+    const file = await pickSingleFile({
+      title: '选择要转换的图片',
+      filterDisplay: '图片文件 (*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif)',
+      filterPattern: '*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif',
+      accept: 'image/*',
+    })
+    if (file) loadFile(file)
+  } catch (err: any) {
+    errorMsg.value = String(err?.message || err)
+  }
+}
+
+function handleDrop(e: DragEvent) {
+  const file = e.dataTransfer?.files?.[0]
+  if (file) loadFile(file)
 }
 
 function convertImage() {
@@ -75,11 +95,14 @@ function downloadOutput() {
 <template>
   <ToolPage>
     <template #toolbar>
-      <label class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+      <button
+        type="button"
+        class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+        @click="handleSelectFile"
+      >
         <Upload :size="13" />
         <span>选择本地图片</span>
-        <input type="file" accept="image/*" class="hidden" @change="handleFile" />
-      </label>
+      </button>
 
       <label class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] ml-2">
         <span>目标格式:</span>
@@ -107,7 +130,11 @@ function downloadOutput() {
 
     <ErrorMessage v-if="errorMsg" :message="errorMsg" class="mb-3" />
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-0">
+    <div
+      class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-0"
+      @dragover.prevent
+      @drop.prevent="handleDrop"
+    >
       <div class="p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--border)] flex flex-col items-center justify-center overflow-hidden">
         <div class="text-xs text-[var(--text-secondary)] mb-2 self-start">
           原图 {{ sourceName ? `(${sourceName} · ${formatBytes(sourceSize)})` : '' }}

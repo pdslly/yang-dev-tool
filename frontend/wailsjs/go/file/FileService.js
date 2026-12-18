@@ -34,6 +34,14 @@ export function SelectDirectory() {
   return window['go']['file']['FileService']['SelectDirectory']();
 }
 
+export function SelectFile(arg1, arg2, arg3) {
+  return window['go']['file']['FileService']['SelectFile'](arg1, arg2, arg3);
+}
+
+export function SelectMultipleFiles(arg1, arg2, arg3) {
+  return window['go']['file']['FileService']['SelectMultipleFiles'](arg1, arg2, arg3);
+}
+
 export function SetContext(arg1) {
   return window['go']['file']['FileService']['SetContext'](arg1);
 }

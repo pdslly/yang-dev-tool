@@ -4,6 +4,7 @@ import { Upload, Download, CheckSquare } from 'lucide-vue-next'
 import ToolPage from '@/components/tool/ToolPage.vue'
 import ErrorMessage from '@/components/tool/ErrorMessage.vue'
 import { buildIcoFile, renderSquarePng, type FitMode, type RenderedIcon } from '@/utils/ico'
+import { pickSingleFile } from '@/utils/filePicker'
 
 const ALL_SIZES = [16, 24, 32, 48, 64, 128, 256]
 
@@ -58,11 +59,8 @@ async function regeneratePreviews() {
   }
 }
 
-function handleFile(e: Event) {
+function loadFile(file: File) {
   errorMsg.value = ''
-  const file = (e.target as HTMLInputElement).files?.[0]
-  if (!file) return
-
   if (sourceUrl.value) URL.revokeObjectURL(sourceUrl.value)
   sourceName.value = file.name
   sourceUrl.value = URL.createObjectURL(file)
@@ -77,6 +75,26 @@ function handleFile(e: Event) {
     errorMsg.value = '无法解析该图片文件，请选择 PNG / JPG / WebP / SVG 等图片'
   }
   img.src = sourceUrl.value
+}
+
+async function handleSelectFile() {
+  errorMsg.value = ''
+  try {
+    const file = await pickSingleFile({
+      title: '选择要转换的图片',
+      filterDisplay: '图片文件 (*.png;*.jpg;*.jpeg;*.webp;*.svg;*.bmp;*.gif)',
+      filterPattern: '*.png;*.jpg;*.jpeg;*.webp;*.svg;*.bmp;*.gif',
+      accept: 'image/*',
+    })
+    if (file) loadFile(file)
+  } catch (err: any) {
+    errorMsg.value = String(err?.message || err)
+  }
+}
+
+function handleDrop(e: DragEvent) {
+  const file = e.dataTransfer?.files?.[0]
+  if (file) loadFile(file)
 }
 
 function toggleSize(size: number) {
@@ -124,11 +142,14 @@ onUnmounted(() => {
 <template>
   <ToolPage>
     <template #toolbar>
-      <label class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+      <button
+        type="button"
+        class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+        @click="handleSelectFile"
+      >
         <Upload :size="13" />
         <span>选择图片</span>
-        <input type="file" accept="image/*" class="hidden" @change="handleFile" />
-      </label>
+      </button>
 
       <label class="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] ml-2">
         <span>比例适配:</span>
@@ -203,6 +224,8 @@ onUnmounted(() => {
     <div
       v-if="renderedIcons.length === 0"
       class="flex-1 rounded-lg border border-dashed border-[var(--border)] flex items-center justify-center text-xs text-[var(--text-muted)]"
+      @dragover.prevent
+      @drop.prevent="handleDrop"
     >
       {{
         sourceName

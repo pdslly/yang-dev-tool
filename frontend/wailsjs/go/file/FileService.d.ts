@@ -19,4 +19,8 @@ export function SaveExportFile(arg1:string,arg2:string,arg3:string):Promise<stri
 
 export function SelectDirectory():Promise<string>;
 
+export function SelectFile(arg1:string,arg2:string,arg3:string):Promise<file.PickedFile>;
+
+export function SelectMultipleFiles(arg1:string,arg2:string,arg3:string):Promise<Array<file.PickedFile>>;
+
 export function SetContext(arg1:context.Context):Promise<void>;

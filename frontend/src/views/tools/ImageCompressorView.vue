@@ -4,6 +4,7 @@ import UPNG from 'upng-js'
 import { Upload, Download } from 'lucide-vue-next'
 import ToolPage from '@/components/tool/ToolPage.vue'
 import ErrorMessage from '@/components/tool/ErrorMessage.vue'
+import { pickSingleFile } from '@/utils/filePicker'
 
 const sourceUrl = ref('')
 const sourceName = ref('')
@@ -36,11 +37,8 @@ function resolveOutputFormat(file: File): { mime: string; ext: string } {
   return { mime: 'image/png', ext: 'png' }
 }
 
-function handleFile(e: Event) {
+function loadFile(file: File) {
   errorMsg.value = ''
-  const file = (e.target as HTMLInputElement).files?.[0]
-  if (!file) return
-
   if (sourceUrl.value) URL.revokeObjectURL(sourceUrl.value)
   sourceName.value = file.name
   sourceSize.value = file.size
@@ -49,6 +47,26 @@ function handleFile(e: Event) {
   sourceExt.value = fmt.ext
   sourceUrl.value = URL.createObjectURL(file)
   compress()
+}
+
+async function handleSelectFile() {
+  errorMsg.value = ''
+  try {
+    const file = await pickSingleFile({
+      title: '选择要压缩的图片',
+      filterDisplay: '图片文件 (*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif)',
+      filterPattern: '*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif',
+      accept: 'image/*',
+    })
+    if (file) loadFile(file)
+  } catch (err: any) {
+    errorMsg.value = String(err?.message || err)
+  }
+}
+
+function handleDrop(e: DragEvent) {
+  const file = e.dataTransfer?.files?.[0]
+  if (file) loadFile(file)
 }
 
 function setOutputBlob(blob: Blob) {
@@ -127,11 +145,14 @@ onUnmounted(() => {
 <template>
   <ToolPage>
     <template #toolbar>
-      <label class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+      <button
+        type="button"
+        class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+        @click="handleSelectFile"
+      >
         <Upload :size="13" />
         <span>选择图片</span>
-        <input type="file" accept="image/*" class="hidden" @change="handleFile" />
-      </label>
+      </button>
 
       <label class="flex items-center gap-2 text-xs text-[var(--text-secondary)] ml-2">
         <span>压缩质量: {{ quality }}%</span>
@@ -188,10 +209,12 @@ onUnmounted(() => {
     <div
       class="flex-1 min-h-0 p-4 rounded-lg bg-[var(--card-bg)] border border-[var(--border)] flex items-center justify-center overflow-hidden"
       style="background-image: linear-gradient(45deg, rgba(128,128,128,0.12) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,0.12) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.12) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.12) 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0;"
+      @dragover.prevent
+      @drop.prevent="handleDrop"
     >
       <img v-if="outputUrl" :src="outputUrl" class="max-h-full max-w-full object-contain rounded" />
       <span v-else class="text-xs text-[var(--text-muted)]">
-        选择本地图片后将保持原格式（PNG/WebP 保留透明通道）进行本地压缩
+        点击“选择图片”或将图片拖拽到此处，将保持原格式（PNG/WebP 保留透明通道）进行本地压缩
       </span>
     </div>
   </ToolPage>

@@ -4,6 +4,7 @@ import { PDFDocument } from 'pdf-lib'
 import { Upload, FilePlus2, Scissors } from 'lucide-vue-next'
 import ToolPage from '@/components/tool/ToolPage.vue'
 import ErrorMessage from '@/components/tool/ErrorMessage.vue'
+import { pickMultipleFiles } from '@/utils/filePicker'
 
 interface PdfItem {
   name: string
@@ -17,13 +18,8 @@ const splitEnd = ref(1)
 const statusMsg = ref('')
 const errorMsg = ref('')
 
-async function handleFiles(e: Event) {
-  errorMsg.value = ''
-  statusMsg.value = ''
-  const selected = (e.target as HTMLInputElement).files
-  if (!selected) return
-
-  for (const f of Array.from(selected)) {
+async function loadFiles(selected: File[]) {
+  for (const f of selected) {
     try {
       const buf = await f.arrayBuffer()
       const doc = await PDFDocument.load(buf)
@@ -31,6 +27,29 @@ async function handleFiles(e: Event) {
     } catch (err: any) {
       errorMsg.value = `加载 ${f.name} 失败: ${String(err?.message || err)}`
     }
+  }
+}
+
+async function handleSelectFiles() {
+  errorMsg.value = ''
+  statusMsg.value = ''
+  try {
+    const selected = await pickMultipleFiles({
+      title: '选择 PDF 文件',
+      filterDisplay: 'PDF 文件 (*.pdf)',
+      filterPattern: '*.pdf',
+      accept: 'application/pdf',
+    })
+    if (selected.length > 0) await loadFiles(selected)
+  } catch (err: any) {
+    errorMsg.value = String(err?.message || err)
+  }
+}
+
+function handleDrop(e: DragEvent) {
+  const dropped = e.dataTransfer?.files
+  if (dropped && dropped.length > 0) {
+    loadFiles(Array.from(dropped))
   }
 }
 
@@ -97,11 +116,14 @@ async function extractPages() {
 <template>
   <ToolPage>
     <template #toolbar>
-      <label class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+      <button
+        type="button"
+        class="h-8 px-3 rounded-md bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+        @click="handleSelectFiles"
+      >
         <Upload :size="13" />
         <span>添加 PDF 文件</span>
-        <input type="file" accept="application/pdf" multiple class="hidden" @change="handleFiles" />
-      </label>
+      </button>
 
       <button
         type="button"
@@ -156,6 +178,8 @@ async function extractPages() {
       <div
         v-if="files.length === 0"
         class="p-10 rounded-lg border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]"
+        @dragover.prevent
+        @drop.prevent="handleDrop"
       >
         在本地离线处理 PDF 文件：支持查看页数、多文件合并以及按页码范围提取拆分
       </div>
